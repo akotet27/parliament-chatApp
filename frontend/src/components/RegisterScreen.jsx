@@ -389,7 +389,7 @@ function RegisterScreen({ onRegister, onGoToLogin, loading, error, darkMode, onT
           </div>
 
           <p style={{ textAlign: 'center', fontSize: '11px', color: d ? 'rgba(255,255,255,0.2)' : '#9ab0c8', marginTop: '16px' }}>
-            End-to-end encrypted · Keys never leave your device
+            Student prototype · Do not share sensitive information
           </p>
         </div>
       </div>

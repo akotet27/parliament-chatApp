@@ -161,8 +161,8 @@ export const keyStore = new KeyStore()
 
 // ── MASTER SETUP: Called on login ─────────────────────
 // Generates key pair, returns public key for server upload
-export async function setupEncryption() {
-  const keyPair = await generateKeyPair()
+export async function setupEncryption(userId) {
+  const keyPair = await getMyKeys(userId)
   keyStore.setMyKeyPair(keyPair)
   const publicKeyBase64 = await exportPublicKey(keyPair.publicKey)
   console.log('🔐 ECDH key pair generated — private key in memory only')
@@ -222,4 +222,27 @@ export async function deriveKeyFromPassword(password, salt) {
     false,
     ['encrypt', 'decrypt']
   )
+}
+// Keys persist in this browser (IndexedDB). The private key cannot be exported.
+function idb(mode, run) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('parliament-keys', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('keys')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('keys', mode)
+      const req = run(tx.objectStore('keys'))
+      tx.oncomplete = () => { db.close(); resolve(req.result) }
+      tx.onerror = () => { db.close(); reject(tx.error) }
+    }
+  })
+}
+
+export async function getMyKeys(userId) {
+  const saved = await idb('readonly', s => s.get(userId))
+  if (saved) return saved
+  const pair = await crypto.subtle.generateKey(ECDH_PARAMS, false, ['deriveKey'])
+  await idb('readwrite', s => s.put(pair, userId))
+  return pair
 }

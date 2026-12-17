@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Lock, Users, FileText, Shield, Clock, Activity, ArrowRight, Menu, X, Sun, Moon } from 'lucide-react'
 
 const FEATURES = [
-  { icon: Lock,     label: 'End-to-End Encrypted' },
+  { icon: Lock,     label: 'Admin-Approved Access' },
   { icon: Users,    label: 'Group Channels'        },
   { icon: FileText, label: 'File Sharing'          },
   { icon: Shield,   label: 'Admin Verified'        },
@@ -269,7 +269,7 @@ function LandingPage({ onEnterPortal, darkMode, onToggleDark }) {
           animation: 'lp-up 0.7s ease 0.4s both',
           transition: 'color 0.35s',
         }}>
-          ECDH Encrypted · Admin-Verified · Session Protected · Audit Logged
+          Admin-Verified · Session Protected · Audit Logged
         </p>
       </div>
 

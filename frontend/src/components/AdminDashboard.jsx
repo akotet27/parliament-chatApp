@@ -209,7 +209,7 @@ function AdminDashboard({ onLogout, auth, darkMode, onToggleDark }) {
   const [resetLinkTarget, setResetLinkTarget] = useState(null)
   const [feedback, setFeedback]   = useState({ msg: '', type: 'success' })
   const [search, setSearch]       = useState('')
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 768)
 
   const d = darkMode
 
@@ -332,7 +332,8 @@ function AdminDashboard({ onLogout, auth, darkMode, onToggleDark }) {
         display: 'flex', flexDirection: 'column',
         height: '100vh',
         transform: sidebarOpen ? 'translateX(0)' : 'translateX(-100%)',
-        transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1)',
+        marginLeft: sidebarOpen ? 0 : '-220px',
+        transition: 'transform 0.28s cubic-bezier(0.4,0,0.2,1), margin-left 0.28s cubic-bezier(0.4,0,0.2,1)',
         position: 'relative',
       }}>
         {/* Brand */}
@@ -393,7 +394,7 @@ function AdminDashboard({ onLogout, auth, darkMode, onToggleDark }) {
           </button>
           <div style={{ padding: '9px 12px', borderRadius: '9px', background: 'rgba(255,255,255,0.05)', marginBottom: '8px' }}>
             <p style={{ fontSize: '12px', fontWeight: 700, color: '#f1f5f9', margin: '0 0 1px' }}>Administrator</p>
-            <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>Parliament FDRE</p>
+            <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', margin: 0 }}>Student prototype</p>
           </div>
           <button onClick={onLogout}
             style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 12px', borderRadius: '9px', border: '1px solid rgba(220,38,38,0.3)', background: 'rgba(220,38,38,0.1)', color: '#f87171', fontSize: '13px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', transition: 'all 0.2s' }}
@@ -431,10 +432,6 @@ function AdminDashboard({ onLogout, auth, darkMode, onToggleDark }) {
                 placeholder="Search users..."
                 style={{ padding: '8px 14px', fontSize: '13px', border: `1px solid ${border}`, borderRadius: '9px', outline: 'none', background: inputBg, color: textPrimary, width: '190px', fontFamily: 'inherit', transition: 'all 0.2s' }}/>
             )}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', background: d ? 'rgba(0,102,178,0.15)' : '#dff0ff', border: `1px solid ${d ? 'rgba(0,102,178,0.3)' : '#99ccee'}`, borderRadius: '8px', padding: '6px 12px' }}>
-              <Lock size={12} color={BLUE}/>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: BLUE }}>E2E Active</span>
-            </div>
             <button onClick={loadData}
               style={{ width: '34px', height: '34px', borderRadius: '9px', border: `1px solid ${border}`, background: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: textMuted, transition: 'all 0.2s' }}
               onMouseEnter={e => e.currentTarget.style.background = d ? '#152540' : '#f0f8ff'}
@@ -474,9 +471,9 @@ function AdminDashboard({ onLogout, auth, darkMode, onToggleDark }) {
                   <div style={{ background: d ? 'rgba(0,102,178,0.1)' : '#dff0ff', border: `1px solid ${d ? 'rgba(0,102,178,0.25)' : '#99ccee'}`, borderRadius: '14px', padding: '16px 20px', display: 'flex', alignItems: 'flex-start', gap: '12px', marginBottom: '24px' }}>
                     <Lock size={18} color={BLUE} style={{ flexShrink: 0, marginTop: '1px' }}/>
                     <div>
-                      <p style={{ fontSize: '14px', fontWeight: 700, color: d ? '#6ac4ff' : '#004b99', margin: '0 0 3px' }}>End-to-End Encryption Active</p>
+                      <p style={{ fontSize: '14px', fontWeight: 700, color: d ? '#6ac4ff' : '#004b99', margin: '0 0 3px' }}>Prototype Security Notice</p>
                       <p style={{ fontSize: '13px', color: d ? '#4a8ab8' : '#33a0d4', margin: 0, lineHeight: 1.6 }}>
-                        All messages are encrypted client-side. Message content is unreadable — only counts and metadata are visible here.
+                        Messages are only obfuscated, not securely encrypted. This dashboard shows counts and metadata.
                       </p>
                     </div>
                   </div>

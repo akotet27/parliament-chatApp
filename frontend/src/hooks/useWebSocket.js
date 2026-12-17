@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { keyStore } from '../crypto/e2e'
+import { getMyKeys, importPublicKey, deriveSharedKey, encryptMessage, decryptMessage } from '../crypto/e2e'
 
 const WS_URL = `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/^http/, 'ws')}/ws`
 const GROUP_KEY = 'parliament-group-2026'
@@ -41,6 +41,18 @@ export function useWebSocket(user, fetchPublicKey) {
   const [pendingFriendRequests,  setPendingFriendRequests]  = useState([])
   const [friendRequestAccepted,  setFriendRequestAccepted]  = useState(null)
   const typingTimers = useRef({})
+
+  // Both sides derive the same AES key from their own private key and the other's public key
+  const dmKey = useCallback(async (partner) => {
+    const mine = await getMyKeys(user.id)
+    const theirs = await importPublicKey(await fetchPublicKey(partner))
+    return deriveSharedKey(mine.privateKey, theirs)
+  }, [user?.id, fetchPublicKey])
+
+  const decryptDM = useCallback(async (ciphertext, partner) => {
+    try { return await decryptMessage(await dmKey(partner), ciphertext) }
+    catch { return '[Message could not be decrypted]' }
+  }, [dmKey])
 
   const handleMessage = useCallback(async (data) => {
     switch (data.type) {
@@ -88,7 +100,7 @@ export function useWebSocket(user, fetchPublicKey) {
 
       case 'private_message': {
         const dmPartner = data.sender === user.username ? data.to : data.sender
-        const dmText = simpleDecrypt(data.ciphertext, `${data.sender}-${data.to}-dm`)
+        const dmText = await decryptDM(data.ciphertext, dmPartner)
         setPrivateMessages(prev => ({
           ...prev,
           [dmPartner]: [...(prev[dmPartner] || []), { ...data, text: dmText, from: data.sender }]
@@ -100,13 +112,13 @@ export function useWebSocket(user, fetchPublicKey) {
       }
 
       case 'private_history': {
-        const dmHistory = data.messages.map(msg => {
+        const dmHistory = await Promise.all(data.messages.map(async msg => {
           if (msg.message_type === 'file') {
             const parts = msg.ciphertext.replace('__FILE__', '').split('__')
             return { ...msg, isFile: true, file_id: parts[0], filename: parts[1], mimetype: parts[2] || '', text: `📎 ${parts[1]}`, from: msg.sender_name }
           }
-          return { ...msg, text: simpleDecrypt(msg.ciphertext, `${msg.sender_name}-${data.with}-dm`), from: msg.sender_name }
-        })
+          return { ...msg, text: await decryptDM(msg.ciphertext, data.with), from: msg.sender_name }
+        }))
         setPrivateMessages(prev => ({ ...prev, [data.with]: dmHistory }))
         break
       }
@@ -172,9 +184,8 @@ export function useWebSocket(user, fetchPublicKey) {
             m.id === data.id ? { ...m, text: editedText, edited: true } : m
           ))
         } else {
-          const dmKey = `${data.from}-${data.to || data.from}-dm`
-          const editedText = simpleDecrypt(data.ciphertext, dmKey)
           const partner = data.from === user.username ? (data.to || data.from) : data.from
+          const editedText = await decryptDM(data.ciphertext, partner)
           setPrivateMessages(prev => ({
             ...prev,
             [partner]: (prev[partner] || []).map(m =>
@@ -191,7 +202,7 @@ export function useWebSocket(user, fetchPublicKey) {
       default:
         break
     }
-  }, [user?.username])
+  }, [user?.username, decryptDM])
 
   // Keep ref in sync so the closure inside useEffect always calls the latest version
   handleMessageRef.current = handleMessage
@@ -271,14 +282,15 @@ export function useWebSocket(user, fetchPublicKey) {
 
   const sendPrivateMessage = useCallback((toUsername, text) => {
     if (!ws.current || ws.current.readyState !== WebSocket.OPEN || !text.trim()) return false
-    const key = `${user.username}-${toUsername}-dm`
-    const ciphertext = simpleEncrypt(text, key)
-    ws.current.send(JSON.stringify({
-      type: 'private_message', to: toUsername, ciphertext,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    }))
+    dmKey(toUsername)
+      .then(key => encryptMessage(key, text))
+      .then(ciphertext => ws.current.send(JSON.stringify({
+        type: 'private_message', to: toUsername, ciphertext,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      })))
+      .catch(() => alert('Not sent: this person needs to sign in once before you can message them.'))
     return true
-  }, [user?.username])
+  }, [dmKey])
 
   const sendTyping = useCallback((to = 'general') => {
     if (!ws.current) return
@@ -313,12 +325,13 @@ export function useWebSocket(user, fetchPublicKey) {
     ws.current.send(JSON.stringify({ type: 'delete_message', msg_id: msgId }))
   }, [])
 
-  const sendEditMessage = useCallback((msgId, newText, isDM, toUsername) => {
+  const sendEditMessage = useCallback(async (msgId, newText, isDM, toUsername) => {
     if (!ws.current) return
-    const key = isDM ? `${user.username}-${toUsername || user.username}-dm` : GROUP_KEY
-    const ciphertext = simpleEncrypt(newText, key)
+    const ciphertext = isDM
+      ? await encryptMessage(await dmKey(toUsername || user.username), newText)
+      : simpleEncrypt(newText, GROUP_KEY)
     ws.current.send(JSON.stringify({ type: 'edit_message', msg_id: msgId, ciphertext }))
-  }, [user?.username])
+  }, [user?.username, dmKey])
 
   return {
     connected, onlineUsers, groupMessages, groupRoomMessages,

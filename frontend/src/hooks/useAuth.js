@@ -58,7 +58,7 @@ export function useAuth() {
       sessionStorage.setItem('parliament_token', token)
 
       // Step 3 — generate ECDH key pair (the "half" of the key)
-      const publicKeyBase64 = await setupEncryption()
+      const publicKeyBase64 = await setupEncryption(userData.id)
 
       // Step 4 — upload public key to server
       await api.post('/keys/upload', { public_key: publicKeyBase64 })

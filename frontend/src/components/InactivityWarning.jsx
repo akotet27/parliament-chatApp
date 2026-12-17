@@ -109,7 +109,7 @@ function InactivityWarning({ secondsLeft, onStayLoggedIn, onLogoutNow, darkMode 
             borderRadius: '12px', padding: '12px 14px', marginBottom: '22px',
           }}>
             <p style={{ fontSize: '12px', color: d ? 'rgba(253,224,71,0.8)' : '#92400e', margin: 0, lineHeight: 1.65 }}>
-              ⚠️ All encryption keys will be cleared from memory on logout. You will need to enter your password again to re-establish secure communications.
+              ⚠️ You will need to sign in again after logout.
             </p>
           </div>
 

@@ -735,9 +735,9 @@ function ChatRoom({ user, onLogout, fetchPublicKey, darkMode, onToggleDark, auth
               <p style={{ fontSize: '12px', color: textMuted, margin: 0, display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <Lock size={11}/>
                 {activeRoom === 'general' ? 'Parliament general channel'
-                  : isCustomGroup ? 'Encrypted group channel'
+                  : isCustomGroup ? 'Group channel'
                   : activeRoom === user.username ? 'Private notes — only you can see this'
-                  : 'End-to-end encrypted DM'}
+                  : 'End-to-end encrypted text (files are not)'}
               </p>
             </div>
           </div>
@@ -778,7 +778,7 @@ function ChatRoom({ user, onLogout, fetchPublicKey, darkMode, onToggleDark, auth
               <p style={{ fontSize: '13px', color: textMuted, margin: '0 0 4px' }}>
                 {activeRoom === user.username
                   ? 'Write notes, save links, keep reminders — only visible to you'
-                  : 'Messages are end-to-end encrypted'}
+                  : (isDM ? 'Text messages are end-to-end encrypted' : 'Group messages are not end-to-end encrypted')}
               </p>
               {activeRoom !== user.username && (
                 <p style={{ fontSize: '12px', color: d ? '#475569' : '#94a3b8', margin: 0 }}>

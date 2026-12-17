@@ -6,7 +6,9 @@ A student prototype of a team chat. Not affiliated with or endorsed by any gover
 
 Real-time team chat with admin approval, built with React and FastAPI.
 
-**Security limitation:** messages are only obfuscated (XOR with a predictable key), not end-to-end encrypted. Uploaded files are stored unencrypted. Do not use it for sensitive information.
+**Encryption:** direct-message text is end-to-end encrypted (ECDH P-256 and AES-GCM). Private keys stay in the browser.
+
+**Limitations:** group messages are only obfuscated and files are unencrypted. History cannot be read on a new device or after clearing browser data. Users do not verify each other’s keys, so a malicious server could substitute one. Not for sensitive information.
 
 ## Tech Stack
 
@@ -35,7 +37,7 @@ parliament-chat/
 │   │   │   ├── LoginScreen.jsx
 │   │   │   └── RegisterScreen.jsx
 │   │   ├── crypto/
-│   │   │   └── e2e.js                # ECDH key setup (not yet used for messages)
+│   │   │   └── e2e.js                # ECDH key setup (direct messages)
 │   │   ├── hooks/
 │   │   │   ├── useAuth.js            # Authentication state and token management
 │   │   │   ├── useInactivity.js      # Inactivity timer logic
