@@ -1,129 +1,18 @@
-<<<<<<< HEAD
-# 🏛️ Parliament SecureChat
+# Parliament SecureChat
 
-End-to-end encrypted chat for the **House of Peoples' Representatives of the FDRE**  
-
-
----
-
-## What it does
-
-Real-time secure messaging where the server **never reads your messages**. Each user holds half an encryption key (ECDH). The shared secret is derived mathematically — never transmitted. Built with React + FastAPI.
-
----
-
-## Stack
-
-| Side | Tech |
-|---|---|
-| Frontend | React, Vite, Tailwind, Web Crypto API, WebSocket |
-| Backend | FastAPI, SQLite, bcrypt, JWT, Uvicorn |
-
----
-
-## Setup
-
-**Backend**
-```bash
-cd backend
-pip install fastapi uvicorn cryptography python-multipart websockets bcrypt "python-jose[cryptography]"
-python -m uvicorn main:app --reload
-```
-
-**Frontend**
-```bash
-cd frontend
-pnpm install
-pnpm run dev
-```
-
-**Default admin**
-```
-Email:    admin@parliament.gov.et
-Password: Admin@Parliament1
-```
-
----
-
-## How encryption works
-
-```
-Akotet  →  private key (a) + public key (A) → uploads A to server
-Shimelis → private key (b) + public key (B) → uploads B to server
-
-Akotet sends to Shimelis:
-  SharedKey = ECDH(a, B)   ← Akotet's half + Shimelis's half
-
-Shimelis receives:
-  SharedKey = ECDH(b, A)   ← same key, different halves
-
-Server stores: "gAAAAABk7xPmQr..."  ← unreadable ciphertext only
-```
-
-Neither half alone can decrypt anything. The server is completely blind.
-
----
-
-## Features
-
-- 🔐 ECDH end-to-end encryption (P-256 + AES-GCM)
-- ⏱️ Auto logout after 2 minutes of inactivity
-- 👤 Admin approval required for all accounts
-- 💬 Group channel + private DMs + My Notes (chat with yourself)
-- ✏️ Edit and delete messages
-- 🌙 Dark / light mode
-- 📱 Responsive (mobile, tablet, desktop)
-- 🛡️ Admin dashboard with activity log
-
----
-
-## User roles
-
-| Role | Access |
-|---|---|
-| `pending` | Registered, awaiting approval |
-| `member` | Full chat access |
-| `admin` | User management dashboard |
-| `suspended` | Blocked |
-
----
-
-## Validation rules
-
-| Field | Rule |
-|---|---|
-| Username | 2–20 chars, letters/numbers/underscore |
-| Email | Valid format with domain |
-| Phone | 7–15 digits, international format |
-| Password | Min 8 chars + uppercase + lowercase + number + special char |
-
----
-
-## Screenshots
-
-![Parliament chat preview](frontend/src/assets/hero.png)
-
-![Parliament logo](frontend/public/parliament-logo.png)
-
----
-
-## Author
-
-**Akotet Shimelis** · [@akotet27](https://github.com/akotet27)
-=======
-Parliament SecureChat
-
-End-to-end encrypted messaging for the House of Peoples' Representatives of the FDRE
+A student prototype of a team chat. Not affiliated with or endorsed by any government institution.
 
 ## Overview
 
-Real-time secure messaging where the server never reads your messages. Each user holds a private ECDH key. The shared encryption secret is derived mathematically — it is never transmitted over the network. Built with React and FastAPI.
+Real-time team chat with admin approval, built with React and FastAPI.
+
+**Security limitation:** messages are only obfuscated (XOR with a predictable key), not end-to-end encrypted. Uploaded files are stored unencrypted. Do not use it for sensitive information.
 
 ## Tech Stack
 
 | Layer      | Technology                                      |
 |------------|-------------------------------------------------|
-| Frontend   | React, Vite, Tailwind CSS, Web Crypto API, WebSocket |
+| Frontend   | React, Vite, Tailwind CSS, WebSocket |
 | Backend    | FastAPI, SQLite, bcrypt, JWT, Uvicorn           |
 
 
@@ -146,7 +35,7 @@ parliament-chat/
 │   │   │   ├── LoginScreen.jsx
 │   │   │   └── RegisterScreen.jsx
 │   │   ├── crypto/
-│   │   │   └── e2e.js                # ECDH key generation and AES-GCM encryption
+│   │   │   └── e2e.js                # ECDH key setup (not yet used for messages)
 │   │   ├── hooks/
 │   │   │   ├── useAuth.js            # Authentication state and token management
 │   │   │   ├── useInactivity.js      # Inactivity timer logic
@@ -185,37 +74,21 @@ pnpm run dev
 
 The frontend runs on `http://localhost:5173` and the backend on `http://localhost:8000`.
 
-**Default Admin Account**
+**Environment variables (backend)**
 
 ```
-Email:    admin@parliament.gov.et
-Password: Admin@Parliament1
+SECRET_KEY=a-long-random-string
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=choose-a-strong-one
+ALLOWED_ORIGINS=http://localhost:5173
 ```
 
----
-
-## How Encryption Works
-
-```
-Akotet  → private key (a) + public key (A) → uploads A to server
-Shimelis → private key (b) + public key (B) → uploads B to server
-
-Akotet sends to Shimelis:
-  SharedKey = ECDH(a, B)    ← derived from Akotet's private key + Shimelis's public key
-
-Shimelis receives:
-  SharedKey = ECDH(b, A)    ← same key, derived independently
-
-Server stores: "gAAAAABk7xPmQr..."  ← unreadable ciphertext only
-```
-
-Neither private key alone can decrypt anything. The server is completely blind to message content.
+Set these in your shell or hosting dashboard. The frontend reads `VITE_API_URL`.
 
 ---
 
 ## Features
 
-- ECDH end-to-end encryption (P-256 + AES-GCM)
 - Auto logout after 2 minutes of inactivity
 - Admin approval required before any account gains access
 - Group channel, private DMs, and personal notes (chat with yourself)
@@ -252,4 +125,3 @@ Neither private key alone can decrypt anything. The server is completely blind t
 
 Akotet Shimelis — [github.com/akotet27](https://github.com/akotet27)
 
->>>>>>> d97096fdc325030672cc942c941e9a16d924a79f

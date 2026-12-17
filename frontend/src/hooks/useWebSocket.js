@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { keyStore } from '../crypto/e2e'
 
-const WS_URL = 'wss://parliament-chatapp-1.onrender.com/ws'
+const WS_URL = `${(import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/^http/, 'ws')}/ws`
 const GROUP_KEY = 'parliament-group-2026'
 
 function simpleEncrypt(text, key) {

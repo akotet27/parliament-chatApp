@@ -11,7 +11,7 @@ import { useInactivity } from '../hooks/useInactivity'
 import InactivityWarning from './InactivityWarning'
 import CreateGroupModal from './CreateGroupModal'
 
-const API = 'https://parliament-chatapp-1.onrender.com/api'
+const API = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api`
 
 // ── File Attachment ────────────────────────────────────
 function FileAttachment({ fileId, filename, mimetype, isOwn, darkMode }) {

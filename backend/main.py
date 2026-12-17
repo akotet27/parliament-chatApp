@@ -5,6 +5,7 @@ from pydantic import BaseModel, EmailStr
 from typing import Dict, List, Optional
 from datetime import datetime, timedelta
 import json
+import os
 import sqlite3
 import bcrypt
 import uuid
@@ -15,13 +16,13 @@ app = FastAPI(title="Parliament SecureChat")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(","),
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # ── JWT CONFIG ───────────────────────────────────────────
-SECRET_KEY  = "parliament-super-secret-key-change-in-production"
+SECRET_KEY  = os.environ["SECRET_KEY"]  # required, never commit it
 ALGORITHM   = "HS256"
 TOKEN_EXPIRE_MINUTES = 120  # 2 hours (inactivity handled frontend)
 
@@ -142,26 +143,15 @@ def init_db():
         "SELECT id FROM users WHERE role='admin'"
     ).fetchone()
 
-    if not admin_exists:
-        admin_id = str(uuid.uuid4())
-        hashed = bcrypt.hashpw(
-            "Admin@Parliament1".encode(),
-            bcrypt.gensalt()
-        ).decode()
-        conn.execute("""
-            INSERT INTO users (id, username, email, phone, password, role)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (
-            admin_id,
-            "admin",
-            "admin@parliament.gov.et",
-            "+251900000000",
-            hashed,
-            "admin"
-        ))
-        print("✅ Default admin created")
-        print("   Email:    admin@parliament.gov.et")
-        print("   Password: Admin@Parliament1")
+    admin_email = os.getenv("ADMIN_EMAIL")
+    admin_password = os.getenv("ADMIN_PASSWORD")
+    if not admin_exists and admin_email and admin_password:
+        hashed = bcrypt.hashpw(admin_password.encode(), bcrypt.gensalt()).decode()
+        conn.execute(
+            "INSERT INTO users (id, username, email, phone, password, role) VALUES (?, ?, ?, ?, ?, ?)",
+            (str(uuid.uuid4()), "admin", admin_email, "", hashed, "admin"),
+        )
+        print("Admin account created")
 
     conn.commit()
     conn.close()
@@ -756,7 +746,7 @@ async def websocket_endpoint(ws: WebSocket, token: str):
         SELECT m.*, u.username as sender_name
         FROM messages m
         JOIN users u ON m.sender = u.id
-        WHERE m.is_dm = 0
+        WHERE m.is_dm = 0 AND m.room = 'general'
         ORDER BY m.created_at DESC
         LIMIT 50
     """).fetchall()

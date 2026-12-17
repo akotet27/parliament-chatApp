@@ -8,7 +8,7 @@ import { useState, useCallback } from 'react'
 import axios from 'axios'
 import { setupEncryption, keyStore } from '../crypto/e2e'
 
-const API = 'https://parliament-chatapp-1.onrender.com/api'// Axios instance with auth token
+const API = `${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api`// Axios instance with auth token
 const api = axios.create({ baseURL: API })
 
 // Attach token to every request automatically
